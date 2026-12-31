@@ -59,6 +59,10 @@ Two more `medium` runs hit the daily free limit. The 2 notes that finished passe
 - **Latency was high:** 13 to 26 seconds per note in the saved run, on the free tier. Lower thinking did not clearly help.
 - **What this does not show:** no live answer was rejected, so only the replay exercises the retry. Five notes that I also used to adjust the prompt are a smoke test, not an accuracy measurement.
 
+## Not for real patients as it stands
+
+This setup is fine for synthetic notes only. The [Gemini API terms](https://ai.google.dev/gemini-api/terms) exclude use in clinical practice, require paid services for apps offered to users in the EEA, and forbid sending sensitive data to the free tier. A real product needs a provider and a contract that cover medical use and patient data. `providers.py` is the only file that calls the model API, so a swap stays small. The run log can also quote parts of a note and would need redaction.
+
 ## Judgment calls to confirm with a clinician
 
 - **HCT in `note_02` is `uncertain`, not `prescribed`.** The change was only "besprochen"; no prescription is documented.
