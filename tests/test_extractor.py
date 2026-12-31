@@ -1,17 +1,18 @@
-"""Retry, fallback and the real Anthropic adapter (against a fake HTTP server)."""
+"""Retry, fallback and the real Gemini adapter (against a fake HTTP server)."""
 
 import json
 
-import anthropic
 import httpx2
 import pytest
+from google import genai
+from google.genai import errors, types
 
 from extractor import MAX_ATTEMPTS, extract
-from providers import AnthropicProvider, Completion, ProviderError
+from providers import GeminiProvider, Completion, ProviderError
 
 
 class Scripted:
-    name, model = "scripted", "claude-opus-5-6"
+    name, model = "scripted", "gemini-helium"
 
     def __init__(self, *steps):
         self.steps, self.prompts = list(steps), []
@@ -27,20 +28,19 @@ class Scripted:
 
 def test_retry_tells_the_model_what_was_wrong(good, notes):
     bad = json.dumps(good["note_05"]).replace("Metf...", "Metformin")
-    provider = Scripted((bad, "end_turn"), (json.dumps(good["note_05"]), "end_turn"))
+    provider = Scripted((bad, "STOP"), (json.dumps(good["note_05"]), "STOP"))
     result, log = extract("note_05", notes["note_05"], provider)
     assert result.medications[0].name == "Metf..."
     assert "'Metformin' is not written in the note" in provider.prompts[1]
     assert (log.attempts, log.fallback) == (2, False)
-    assert log.est_cost_usd == pytest.approx((2000 * 4 + 200 * 20) / 1e6)  # both attempts are billed
+    assert log.est_cost_usd == pytest.approx((2000 * 1.5 + 200 * 7.5) / 1e6)  # both attempts are billed
 
 
 @pytest.mark.parametrize(
     ("steps", "attempts"),
     [
-        ([("not json", "end_turn")] * MAX_ATTEMPTS, MAX_ATTEMPTS),
-        ([("", "max_tokens")] * MAX_ATTEMPTS, MAX_ATTEMPTS),
-        ([("", "refusal")], 1),
+        ([("not json", "STOP")] * MAX_ATTEMPTS, MAX_ATTEMPTS),
+        ([("", "MAX_TOKENS")] * MAX_ATTEMPTS, MAX_ATTEMPTS),
         ([ProviderError("down")], 1),
     ],
 )
@@ -51,37 +51,42 @@ def test_falls_back_to_manual_review(steps, attempts, notes):
 
 
 def fake_api(handler):
-    http = anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(handler))
-    return AnthropicProvider(client=anthropic.Anthropic(api_key="test", http_client=http, max_retries=0))
+    http = httpx2.Client(transport=httpx2.MockTransport(handler))
+    return GeminiProvider(client=genai.Client(api_key="test", http_options=types.HttpOptions(httpx_client=http)))
 
 
-def test_anthropic_adapter_request_and_response(good, notes):
+def test_gemini_adapter_request_and_response(good, notes):
     sent = {}
 
     def handler(request):
         sent.update(json.loads(request.content))
         return httpx2.Response(200, json={
-            "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-6",
-            "content": [
-                {"type": "thinking", "thinking": "", "signature": "x"},
-                {"type": "text", "text": json.dumps(good["note_01"])},
-            ],
-            "stop_reason": "end_turn", "stop_sequence": None,
-            "usage": {"input_tokens": 700, "output_tokens": 300},
+            "candidates": [{
+                "content": {"role": "model", "parts": [{"text": json.dumps(good["note_01"])}]},
+                "finishReason": "STOP",
+            }],
+            "usageMetadata": {"promptTokenCount": 700, "candidatesTokenCount": 200, "thoughtsTokenCount": 100},
         })
 
     result, log = extract("note_01", notes["note_01"], fake_api(handler))
     assert result.medications[0].dose == "400mg"
-    assert (log.input_tokens, log.output_tokens) == (700, 300)
-    assert sent["output_config"]["format"]["schema"]["additionalProperties"] is False
-    assert notes["note_01"] in sent["messages"][0]["content"]
+    assert (log.input_tokens, log.output_tokens) == (700, 300)  # thinking tokens count as output
+    assert sent["generationConfig"]["responseJsonSchema"]["additionalProperties"] is False
+    assert notes["note_01"] in sent["contents"][0]["parts"][0]["text"]
+
+
+def test_blocked_prompt_falls_back(notes):
+    blocked = {"promptFeedback": {"blockReason": "OTHER"}, "usageMetadata": {"promptTokenCount": 700}}
+    _, log = extract("note_01", notes["note_01"], fake_api(lambda request: httpx2.Response(200, json=blocked)))
+    assert log.fallback and "BLOCKED" in log.problems[0]
 
 
 def error(status):
-    return lambda request: httpx2.Response(status, json={"type": "error", "error": {"type": "x", "message": "x"}})
+    return lambda request: httpx2.Response(status, json={"error": {"code": status, "message": "x", "status": "X"}})
 
 
 def test_outage_falls_back_but_bad_key_crashes(notes):
-    assert extract("note_01", notes["note_01"], fake_api(error(529)))[1].fallback
-    with pytest.raises(anthropic.AuthenticationError):
-        extract("note_01", notes["note_01"], fake_api(error(401)))
+    for status in (429, 503):
+        assert extract("note_01", notes["note_01"], fake_api(error(status)))[1].fallback
+    with pytest.raises(errors.ClientError):
+        extract("note_01", notes["note_01"], fake_api(error(400)))

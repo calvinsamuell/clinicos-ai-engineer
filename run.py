@@ -8,17 +8,17 @@ from pathlib import Path
 
 import evaluate
 from extractor import extract
-from providers import DEFAULT_MODEL, PRICES, AnthropicProvider, MockProvider
+from providers import DEFAULT_MODEL, PRICES, GeminiProvider, MockProvider
 
 ROOT = Path(__file__).parent
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=["mock", "anthropic"], default="mock")
+    parser.add_argument("--provider", choices=["mock", "gemini"], default="mock")
     parser.add_argument("--model", choices=PRICES, default=DEFAULT_MODEL)
     args = parser.parse_args()
-    provider = {"mock": MockProvider, "anthropic": AnthropicProvider}[args.provider](args.model)
+    provider = {"mock": MockProvider, "gemini": GeminiProvider}[args.provider](args.model)
 
     notes = json.loads((ROOT / "data/clinical_notes.json").read_text(encoding="utf-8"))
     outputs, logs = {}, []

@@ -15,9 +15,11 @@ This extracts all notes, logs latency, tokens and cost per note, and runs the ev
 
 ```bash
 .venv/bin/python -m pytest -q                     # tests
-.venv/bin/python run.py --provider anthropic      # live Claude API, needs ANTHROPIC_API_KEY
+.venv/bin/python run.py --provider gemini         # live Gemini API, needs GEMINI_API_KEY
 .venv/bin/python evaluate.py                      # re-score the saved results
 ```
+
+The live run uses `gemini-helium`, which has a free tier. Google may use free-tier input to improve its products, so only send synthetic notes. The logged cost uses paid-tier prices.
 
 ## How it works
 
@@ -32,7 +34,7 @@ note -> prompt -> model -> schema check -> grounding check -> result
 | `schema.py` | Pydantic contract. Unknown fields fail, a dose needs a number and a unit, and an unclear medication must be named in a flag. |
 | `grounding.py` | Plain code, no LLM. Drug names, numbers and symptoms must occur in the note, and a dose must stand next to its own drug. |
 | `extractor.py` | The retry and fallback loop, plus the latency and cost log. |
-| `providers.py` | Claude API or offline replay, behind the same interface. |
+| `providers.py` | Gemini API or offline replay, behind the same interface. |
 | `evaluate.py` | 9 checks per note against `fixtures/expected.json`. |
 
 ## What the results mean

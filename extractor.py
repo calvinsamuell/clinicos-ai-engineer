@@ -62,10 +62,7 @@ def extract(note_id: str, note: str, provider: Provider) -> tuple[Extraction, Ru
         log.input_tokens += answer.input_tokens
         log.output_tokens += answer.output_tokens
 
-        if answer.stop_reason == "refusal":
-            log.problems.append("model refused")
-            break
-        if answer.stop_reason != "end_turn":  # cut off, or schema not enforced: ask again from scratch
+        if answer.stop_reason != "STOP":  # cut off or blocked: ask again from scratch
             log.problems.append(f"unusable answer: {answer.stop_reason}")
             previous, problems = None, []
             continue
