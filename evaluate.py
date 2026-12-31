@@ -60,10 +60,10 @@ def evaluate_note(note: str, output: dict, log: dict, expected: dict) -> dict[st
     return checks
 
 
-def main() -> int:
+def main(folder: str = "out") -> int:
     notes = {n["id"]: n["text"] for n in load("data/clinical_notes.json")}
-    expected, outputs = load("fixtures/expected.json"), load("out/extractions.json")
-    logs = {log["note_id"]: log for log in load("out/run_log.json")}
+    expected, outputs = load("fixtures/expected.json"), load(f"{folder}/extractions.json")
+    logs = {log["note_id"]: log for log in load(f"{folder}/run_log.json")}
 
     scores = {i: evaluate_note(notes[i], outputs[i], logs[i], expected[i]) for i in notes}
     names = list(dict.fromkeys(name for checks in scores.values() for name in checks))
@@ -79,4 +79,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(*sys.argv[1:2]))

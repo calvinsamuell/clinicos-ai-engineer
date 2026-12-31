@@ -1,0 +1,62 @@
+[
+  {
+    "note_id": "note_01",
+    "provider": "gemini",
+    "model": "gemini-helium",
+    "attempts": 1,
+    "fallback": false,
+    "latency_ms": 17910.9,
+    "input_tokens": 985,
+    "output_tokens": 727,
+    "est_cost_usd": 0.00693,
+    "problems": []
+  },
+  {
+    "note_id": "note_02",
+    "provider": "gemini",
+    "model": "gemini-helium",
+    "attempts": 1,
+    "fallback": false,
+    "latency_ms": 12511.8,
+    "input_tokens": 997,
+    "output_tokens": 1277,
+    "est_cost_usd": 0.011073,
+    "problems": []
+  },
+  {
+    "note_id": "note_03",
+    "provider": "gemini",
+    "model": "gemini-helium",
+    "attempts": 1,
+    "fallback": false,
+    "latency_ms": 25579.4,
+    "input_tokens": 960,
+    "output_tokens": 548,
+    "est_cost_usd": 0.00555,
+    "problems": []
+  },
+  {
+    "note_id": "note_04",
+    "provider": "gemini",
+    "model": "gemini-helium",
+    "attempts": 1,
+    "fallback": false,
+    "latency_ms": 25284.0,
+    "input_tokens": 970,
+    "output_tokens": 800,
+    "est_cost_usd": 0.007455,
+    "problems": []
+  },
+  {
+    "note_id": "note_05",
+    "provider": "gemini",
+    "model": "gemini-helium",
+    "attempts": 1,
+    "fallback": false,
+    "latency_ms": 23142.8,
+    "input_tokens": 967,
+    "output_tokens": 887,
+    "est_cost_usd": 0.008103,
+    "problems": []
+  }
+]

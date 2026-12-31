@@ -24,7 +24,8 @@ Fields
 - follow_up_actions: only actions, appointments and advice stated in the note.
 - uncertainty_flags: short German sentences on what is missing, ambiguous or needs checking by a doctor.
   Every medication with a null dose or status "uncertain" must be named here. Also flag suspected
-  allergies, missing documents, and relative or incomplete dates. Never resolve a date yourself.
+  allergies, missing documents, and appointments without a full date. Never resolve a date yourself.
+  Do not flag how long a symptom has lasted or when past events happened.
 
 Use an empty list when the note has nothing for a field.
 """

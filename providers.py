@@ -63,7 +63,7 @@ class GeminiProvider:
         except errors.ClientError as error:
             if error.code != 429:  # a wrong key or a bad request is a setup bug, so crash loudly
                 raise
-            raise ProviderError(f"rate limited: {error.message}") from error
+            raise ProviderError(f"rate limited: {str(error.message).partition(chr(10))[0]}") from error
         except (errors.ServerError, httpx2.TransportError) as error:
             raise ProviderError(f"{type(error).__name__}: {error}") from error
 
