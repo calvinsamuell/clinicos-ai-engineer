@@ -1,0 +1,34 @@
+{
+  "note_01": {
+    "medications": {"Ibuprofen": ["400mg", "active"]},
+    "must_mention": {"symptoms": [["reizhusten"]], "follow_up_actions": [["trinken"], ["wiedervorstellung"]]},
+    "must_not_mention": {"symptoms": ["fieber"]}
+  },
+  "note_02": {
+    "medications": {"Ramipril": ["5mg", "active"], "Amlodipin": ["5mg", "stopped"], "HCT": ["12.5mg", "uncertain"]},
+    "must_mention": {"allergies_or_warnings": [["odem"]], "uncertainty_flags": [["hct"]]},
+    "must_not_mention": {"symptoms": ["hypertonie"]}
+  },
+  "note_03": {
+    "medications": {},
+    "must_mention": {"follow_up_actions": [["dienstag"]], "uncertainty_flags": [["brief"], ["dienstag", "termin", "datum"], ["medika"]]},
+    "must_not_mention": {"symptoms": ["fraktur"]}
+  },
+  "note_04": {
+    "medications": {"Fosfomycin": ["3g", "prescribed"]},
+    "must_mention": {
+      "allergies_or_warnings": [["penicillin"], ["v.a.", "verdacht", "nicht gesichert"]],
+      "follow_up_actions": [["persistenz"]],
+      "uncertainty_flags": [["penicillin"]]
+    },
+    "must_not_mention": {"symptoms": ["exanthem"]}
+  },
+  "note_05": {
+    "medications": {"Metf...": [null, "uncertain"]},
+    "must_mention": {
+      "follow_up_actions": [["km-ct"], ["praxis", "verifizier"]],
+      "uncertainty_flags": [["metf"], ["dosi", "1000"], ["14.05", "termin", "datum"]]
+    },
+    "must_not_mention": {"medications": ["metformin"]}
+  }
+}
